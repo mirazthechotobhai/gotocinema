@@ -75,7 +75,7 @@ export const PLACEHOLDER_AVATAR =
 
 export const DEFAULT_MOVIE_PLAYERS = [
   { label: 'Player 1', url: 'https://cinemaos.in/movie/watch/{id}' },
-  { label: 'Player 2', url: 'https://cinemaos.tech/player/{id}' },
+  { label: 'Player 2', url: 'https://embedmaster.link/movie/{id}' },
   { label: 'Player 3', url: 'https://peachify.top/embed/movie/{id}' },
   { label: 'Player 4', url: 'https://boredflix.cc/movie/{id}' },
   { label: 'Player 5', url: 'https://vidbinge.to/movie/{id}' },
