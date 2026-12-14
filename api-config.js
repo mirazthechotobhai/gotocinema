@@ -30,22 +30,6 @@
     imgbb: {
       apiKey: '9cf974acba9d5d5d715bf14db07d697a',
       uploadUrl: 'https://api.imgbb.com/1/upload'
-    },
-    sandbox: {
-      defaultPermissions: 'allow-scripts allow-same-origin allow-forms allow-presentation',
-      // Strict provider domains that actively detect sandbox and halt playback:
-      bypassDomains: [
-        'cinemaos.in',
-        'cinemaos.tech',
-        'cinemaos.live',
-        'embed.streammafia.to',
-        'streammafia.to',
-        'vembed.click',
-        'multiembed.mov',
-        'peachify.top',
-        'boredflix.cc',
-        'vidbinge.to'
-      ]
     }
   };
 })(window);
