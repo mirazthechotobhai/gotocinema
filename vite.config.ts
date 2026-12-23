@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 function copyStaticPlugin() {
   return {
@@ -15,6 +19,7 @@ function copyStaticPlugin() {
         'website-colors.js',
         'site.webmanifest',
         'sitemap.xml',
+        'robots.txt',
         'favicon.ico',
         'favicon-16x16.png',
         'favicon-32x32.png',
@@ -25,11 +30,7 @@ function copyStaticPlugin() {
       ];
       const dirsToCopy = [
         'js',
-        'css',
-        'images',
-        'fonts.googleapis.com',
-        'fonts.gstatic.com',
-        'i.postimg.cc'
+        'images'
       ];
       const distDir = path.resolve(__dirname, 'dist');
       if (!fs.existsSync(distDir)) return;
@@ -54,7 +55,12 @@ function copyStaticPlugin() {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [copyStaticPlugin()],
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true
+  },
   server: {
     port: 3000,
     host: '0.0.0.0',

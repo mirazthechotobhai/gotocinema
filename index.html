@@ -74,8 +74,15 @@
   <meta name="description" content="Watch movies, TV shows, anime, and live TV channels with streaming sources, search, filter, and customizable players.">
   <meta property="og:title" content="Go To Cinema - Watch Movies, TV Shows &amp; Anime">
   <meta property="og:description" content="Watch movies, TV shows, anime, and live TV channels with streaming sources, search, filter, and customizable players.">
-  <link href="fonts.googleapis.com/css2/family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&amp;display=swap.css" rel="stylesheet">
-  <link href="fonts.googleapis.com/css2/family=Montserrat:wght@100;200;300&amp;display=swap.css" rel="stylesheet">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300&amp;display=swap" rel="stylesheet">
   <style>
    *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:#262626;color:#fff;font-family:'Poppins',sans-serif;font-size:14px;min-height:100vh;overflow-x:hidden}
@@ -627,110 +634,6 @@ html{background:var(--c-bg)!important}
 .auth-logout-btn:hover{background:#1f2937!important;color:#9ca3af!important;border-color:rgba(255,255,255,.12)!important}
 .auth-msg.err{color:#f87171!important}.auth-msg.ok{color:#4ade80!important}
 </style>
-  <script>
-   (function() {
-  var initialized = false;
-
-  function loadTailwind() {
-    if (initialized) { return; }
-    initialized = true;
-
-        var script = document.createElement('script');
-        script.src = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.14";
-
-        if (window.REPLIT_APP_TAILWIND_CONFIG) {
-          script.setAttribute('data-config', JSON.stringify(window.REPLIT_APP_TAILWIND_CONFIG));
-        }
-
-        document.head.appendChild(script);
-  }
-
-  // Listen for the beacon requesting tailwind initialization.
-  window.addEventListener('replit-init-tailwind', function() {
-    if (window.REPLIT_APP_TAILWIND_CONFIG) {
-      loadTailwind();
-    } else {
-      // Config not ready yet — wait for the config-ready event, but proceed
-      // without a config after 1 second.  The config is optional (projects
-      // without a tailwind config file will never fire the ready event).
-      var configTimeout = setTimeout(function() { loadTailwind(); }, 1000);
-      window.addEventListener('replit-tailwind-config-ready', function() {
-        clearTimeout(configTimeout);
-        loadTailwind();
-      }, { once: true });
-    }
-  });
-})();
-  </script>
-
-   <script>(function() {
-  var initialized = false;
-
-  function loadTailwind() {
-    if (initialized) { return; }
-    initialized = true;
-
-        var script = document.createElement('script');
-        script.src = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.14";
-
-        if (window.REPLIT_APP_TAILWIND_CONFIG) {
-          script.setAttribute('data-config', JSON.stringify(window.REPLIT_APP_TAILWIND_CONFIG));
-        }
-
-        document.head.appendChild(script);
-  }
-
-  // Listen for the beacon requesting tailwind initialization.
-  window.addEventListener('replit-init-tailwind', function() {
-    if (window.REPLIT_APP_TAILWIND_CONFIG) {
-      loadTailwind();
-    } else {
-      // Config not ready yet — wait for the config-ready event, but proceed
-      // without a config after 1 second.  The config is optional (projects
-      // without a tailwind config file will never fire the ready event).
-      var configTimeout = setTimeout(function() { loadTailwind(); }, 1000);
-      window.addEventListener('replit-tailwind-config-ready', function() {
-        clearTimeout(configTimeout);
-        loadTailwind();
-      }, { once: true });
-    }
-  });
-})();</script>
-   <script>(function() {
-  var initialized = false;
-
-  function loadTailwind() {
-    if (initialized) { return; }
-    initialized = true;
-
-        var script = document.createElement('script');
-        script.src = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.14";
-
-        if (window.REPLIT_APP_TAILWIND_CONFIG) {
-          script.setAttribute('data-config', JSON.stringify(window.REPLIT_APP_TAILWIND_CONFIG));
-        }
-
-        document.head.appendChild(script);
-  }
-
-  // Listen for the beacon requesting tailwind initialization.
-  window.addEventListener('replit-init-tailwind', function() {
-    if (window.REPLIT_APP_TAILWIND_CONFIG) {
-      loadTailwind();
-    } else {
-      // Config not ready yet — wait for the config-ready event, but proceed
-      // without a config after 1 second.  The config is optional (projects
-      // without a tailwind config file will never fire the ready event).
-      var configTimeout = setTimeout(function() { loadTailwind(); }, 1000);
-      window.addEventListener('replit-tailwind-config-ready', function() {
-        clearTimeout(configTimeout);
-        loadTailwind();
-      }, { once: true });
-    }
-  });
-})();</script>
-   <script>window.REPLIT_APP_THEME_TOKENS = {"color":[{"suffix":"background","expr":"hsl(var(--background))"},{"suffix":"foreground","expr":"hsl(var(--foreground))"},{"suffix":"border","expr":"hsl(var(--border))"},{"suffix":"input","expr":"hsl(var(--input))"},{"suffix":"ring","expr":"hsl(var(--ring))"},{"suffix":"card","expr":"hsl(var(--card))"},{"suffix":"card-foreground","expr":"hsl(var(--card-foreground))"},{"suffix":"card-border","expr":"hsl(var(--card-border))"},{"suffix":"popover","expr":"hsl(var(--popover))"},{"suffix":"popover-foreground","expr":"hsl(var(--popover-foreground))"},{"suffix":"popover-border","expr":"hsl(var(--popover-border))"},{"suffix":"primary","expr":"hsl(var(--primary))"},{"suffix":"primary-foreground","expr":"hsl(var(--primary-foreground))"},{"suffix":"primary-border","expr":"var(--primary-border)"},{"suffix":"secondary","expr":"hsl(var(--secondary))"},{"suffix":"secondary-foreground","expr":"hsl(var(--secondary-foreground))"},{"suffix":"secondary-border","expr":"var(--secondary-border)"},{"suffix":"muted","expr":"hsl(var(--muted))"},{"suffix":"muted-foreground","expr":"hsl(var(--muted-foreground))"},{"suffix":"muted-border","expr":"var(--muted-border)"},{"suffix":"accent","expr":"hsl(var(--accent))"},{"suffix":"accent-foreground","expr":"hsl(var(--accent-foreground))"},{"suffix":"accent-border","expr":"var(--accent-border)"},{"suffix":"destructive","expr":"hsl(var(--destructive))"},{"suffix":"destructive-foreground","expr":"hsl(var(--destructive-foreground))"},{"suffix":"destructive-border","expr":"var(--destructive-border)"},{"suffix":"chart-1","expr":"hsl(var(--chart-1))"},{"suffix":"chart-2","expr":"hsl(var(--chart-2))"},{"suffix":"chart-3","expr":"hsl(var(--chart-3))"},{"suffix":"chart-4","expr":"hsl(var(--chart-4))"},{"suffix":"chart-5","expr":"hsl(var(--chart-5))"},{"suffix":"sidebar","expr":"hsl(var(--sidebar))"},{"suffix":"sidebar-foreground","expr":"hsl(var(--sidebar-foreground))"},{"suffix":"sidebar-border","expr":"hsl(var(--sidebar-border))"},{"suffix":"sidebar-primary","expr":"hsl(var(--sidebar-primary))"},{"suffix":"sidebar-primary-foreground","expr":"hsl(var(--sidebar-primary-foreground))"},{"suffix":"sidebar-primary-border","expr":"var(--sidebar-primary-border)"},{"suffix":"sidebar-accent","expr":"hsl(var(--sidebar-accent))"},{"suffix":"sidebar-accent-foreground","expr":"hsl(var(--sidebar-accent-foreground))"},{"suffix":"sidebar-accent-border","expr":"var(--sidebar-accent-border)"},{"suffix":"sidebar-ring","expr":"hsl(var(--sidebar-ring))"}],"font":[{"suffix":"sans","expr":"var(--app-font-sans)"},{"suffix":"serif","expr":"var(--app-font-serif)"},{"suffix":"mono","expr":"var(--app-font-mono)"}],"text":[{"suffix":"xs","expr":"0.75rem"},{"suffix":"sm","expr":"0.875rem"},{"suffix":"base","expr":"1rem"},{"suffix":"lg","expr":"1.125rem"},{"suffix":"xl","expr":"1.25rem"},{"suffix":"2xl","expr":"1.5rem"},{"suffix":"3xl","expr":"1.875rem"},{"suffix":"4xl","expr":"2.25rem"},{"suffix":"5xl","expr":"3rem"},{"suffix":"6xl","expr":"3.75rem"},{"suffix":"7xl","expr":"4.5rem"},{"suffix":"8xl","expr":"6rem"},{"suffix":"9xl","expr":"8rem"}],"radius":[{"suffix":"sm","expr":"calc(var(--radius) - 4px)"},{"suffix":"md","expr":"calc(var(--radius) - 2px)"},{"suffix":"lg","expr":"var(--radius)"},{"suffix":"xl","expr":"calc(var(--radius) + 4px)"}]};</script>
-
  </head>
  <body>
   <!-- LOADING -->
@@ -6958,10 +6861,6 @@ showSkeletons();
 loadAdminSettings().then(()=>loadTab(currentTab));
 openFromHash();
   </script>
-
-
-  <div id="replit-pill-host">
-  </div>
 
 
 <script>
