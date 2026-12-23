@@ -120,7 +120,7 @@ a{text-decoration:none;color:inherit}img{max-width:100%;vertical-align:middle;bo
 .search-input{background:linear-gradient(50deg,rgba(39,0,255,0),#222);height:40px;padding:0 110px 0 18px;color:#fff;transition:all .55s;border-radius:60px;border:1.5px solid #fff;font-family:'Poppins',sans-serif;font-size:13px;width:280px;outline:none}
 .search-input:focus{background:#fff;color:#333;width:340px}
 .search-input::placeholder{color:rgba(255,255,255,.7)}.search-input:focus::placeholder{color:#999}
-.search-actions{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:2px}.search-btn{background:transparent;border:none;cursor:pointer;color:#f00;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .2s}.search-btn:hover{background:rgba(255,0,0,.15)}.voice-search-btn{background:transparent;border:none;cursor:pointer;color:rgba(255,255,255,.7);width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .2s}.voice-search-btn:hover{color:#fff;background:rgba(255,255,255,.12)}.voice-search-btn.listening{color:#f00;animation:voicePulse .8s ease infinite}@keyframes voicePulse{0%,100%{opacity:1}50%{opacity:.35}}
+.search-actions{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:2px}.search-btn{background:transparent;border:none;cursor:pointer;color:#f00;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .2s}.search-btn:hover{background:rgba(255,0,0,.15)}.voice-search-btn{background:transparent;border:none;cursor:pointer;color:#fff;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .2s}.voice-search-btn:hover{color:#fff;background:rgba(255,255,255,.12)}.voice-search-btn.listening{color:#22c55e;background:rgba(34,197,94,.16);animation:voicePulse 1.1s ease infinite}@keyframes voicePulse{0%,100%{opacity:1}50%{opacity:.55}}
 .adv-toggle-btn{border:none;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.75);background:rgba(255,255,255,.1);transition:all .2s}
 .adv-toggle-btn.open{background:#f00;color:#fff}
 #header-search{display:flex;align-items:center;justify-content:flex-end}
@@ -6280,7 +6280,8 @@ async function openDetail(item){
     (async()=>{
       if(!dd){
         try{
-          const ep=(item.contentType==='tv'||item.contentType==='anime')?`/tv/${item.id}`:`/movie/${item.id}`;
+          const isAnimeMovieEp=item.contentType==='anime'&&(item.media_type==='movie'||!!(item.title&&!item.name));
+          const ep=((item.contentType==='tv'||item.contentType==='anime')&&!isAnimeMovieEp)?`/tv/${item.id}`:`/movie/${item.id}`;
           dd=await tmdb(ep,{append_to_response:'external_ids,videos,credits'});
           detailCache[key]=dd;
         }catch{dd={};}
@@ -6484,18 +6485,7 @@ function showSkeletons(){
   $('posts-grid').innerHTML=Array(20).fill(0).map(()=>`<div class="skeleton-card"><div class="skel-thumb skeleton"></div><div class="skel-body"><div class="skel-line skeleton"></div><div class="skel-line short skeleton"></div></div></div>`).join('');
 }
 
-// ── VOICE SEARCH ─────────────────────────────────────────────────────────────
-(function(){
-  const vBtn=$('voice-search-btn');
-  if(!vBtn)return;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){vBtn.style.display='none';return;}
-  const rec=new SR();rec.continuous=false;rec.interimResults=false;rec.lang='en-US';
-  rec.onresult=e=>{const t=e.results[0][0].transcript;$('search-input').value=t;vBtn.classList.remove('listening');doSearch();};
-  rec.onend=()=>vBtn.classList.remove('listening');
-  rec.onerror=()=>vBtn.classList.remove('listening');
-  vBtn.onclick=()=>{if(vBtn.classList.contains('listening')){rec.stop();}else{rec.start();vBtn.classList.add('listening');}};
-})();
+// ── VOICE SEARCH (loaded from js/voice-search.js) ────────────────────────────
 
 // -- DEEP LINKING ----------------------------------------------------------
 function slugify(s){
@@ -6504,7 +6494,7 @@ function slugify(s){
 function setDetailHash(item){
   var slug=slugify(getTitle(item));
   var type=item.contentType;
-  window.history.replaceState(null,'','#/'+type+'/'+slug+'/'+item.id);
+  window.history.replaceState(window.history.state||null,'','#/'+type+'/'+slug+'/'+item.id);
 }
 function clearDetailHash(){
   window.history.replaceState(null,'',location.pathname+location.search);
@@ -7171,4 +7161,5 @@ openFromHash();
     }
   }, true);
 </script>
-<!-- Replit-only UI removed so the static site runs locally and on GitHub Pages. --></body></html>
+<script src="js/voice-search.js"></script>
+</body></html>
