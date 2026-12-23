@@ -694,9 +694,7 @@
       active: false,         // user toggled mic button ON
       userPaused: true,      // starts paused until user clicks the searchbar voice icon
       micPermission: SpeechRecognitionCtor ? 'idle' : 'unsupported',
-      lang: (function () {
-        try { return localStorage.getItem('gtc_voice_lang') || 'en-US'; } catch (e) { return 'en-US'; }
-      })(),
+      lang: 'en-US',
       isListening: false,
       interimText: '',
       voiceNotice: '',
@@ -742,18 +740,6 @@
       var st = document.createElement('style');
       st.id = 'gtc-voice-style';
       st.textContent = [
-        '.gtc-voice-hud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9500;display:none;align-items:center;gap:10px;max-width:min(94vw,680px);padding:8px 14px;border-radius:999px;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 32px rgba(0,0,0,.6);backdrop-filter:blur(10px);color:#f1f5f9;font-family:Poppins,sans-serif;font-size:12px}',
-        '.gtc-voice-hud.show{display:flex;flex-wrap:nowrap}',
-        '.gtc-voice-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0}',
-        '.gtc-voice-dot.live{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2);animation:gtcVoiceDot 1.2s ease-in-out infinite}',
-        '@keyframes gtcVoiceDot{0%,100%{opacity:1}50%{opacity:.4}}',
-        '.gtc-voice-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;color:#cbd5e1}',
-        '.gtc-voice-text.interim{color:#f472b6;font-weight:500}',
-        '.gtc-voice-text.notice{color:#fbbf24;font-weight:600}',
-        '.gtc-voice-text.err{color:#f87171}',
-        '.gtc-voice-lang{background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 6px;font-size:11px;font-family:Poppins,sans-serif;cursor:pointer;outline:none;flex-shrink:0}',
-        '.gtc-voice-stop{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0;font-family:Poppins,sans-serif}',
-        '.gtc-voice-stop:hover{background:rgba(239,68,68,.32);color:#fff}',
         '.gtc-voice-toolbar{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 12px 10px;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;font-size:12px}',
         '.gtc-voice-toolbar.show{display:flex}',
         '.gtc-voice-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
@@ -778,24 +764,12 @@
         '.gtc-dv-vbtn:disabled{opacity:.4;cursor:not-allowed}',
         '.gtc-dv-vhint{font-size:10px;color:#94a3b8}',
         '.gtc-voice-status{margin:0 12px 6px;font-size:12px;color:#fbbf24;font-weight:600;min-height:0}',
-        '@media(max-width:600px){.gtc-voice-text{max-width:150px}.gtc-dv-vhint,.gtc-voice-hint{display:none}}'
+        '@media(max-width:600px){.gtc-dv-vhint,.gtc-voice-hint{display:none}}'
       ].join('\n');
       document.head.appendChild(st);
     }
 
-    // ── BUILD MINIMAL VOICE UI ELEMENTS ──────────────────────────────────────
-    var hud = document.createElement('div');
-    hud.className = 'gtc-voice-hud';
-    hud.innerHTML =
-      '<span class="gtc-voice-dot" id="gtc-vdot"></span>' +
-      '<span class="gtc-voice-text" id="gtc-vtext" role="status" aria-live="polite">Listening...</span>' +
-      '<select class="gtc-voice-lang" id="gtc-vlang-hud" aria-label="Voice language">' +
-        '<option value="en-US">EN</option>' +
-        '<option value="bn-BD">বাংলা</option>' +
-      '</select>' +
-      '<button type="button" class="gtc-voice-stop" id="gtc-vstop" title="Stop Voice">OFF</button>';
-    document.body.appendChild(hud);
-
+    // ── BUILD MINIMAL VOICE UI ELEMENTS (no floating bottom HUD) ────────────
     var outerWrapper = document.getElementById('outer-wrapper');
     var sectionTitle = document.getElementById('section-title');
     var personBanner = document.createElement('div');
@@ -809,10 +783,6 @@
       '<div class="gtc-voice-tabs" id="gtc-vtabs"></div>' +
       '<div class="gtc-voice-controls">' +
         '<span class="gtc-voice-hint">Say &quot;1&quot;, &quot;2&quot;… or &quot;Clear Home&quot;</span>' +
-        '<select class="gtc-voice-lang" id="gtc-vlang-bar" aria-label="Voice language">' +
-          '<option value="en-US">EN</option>' +
-          '<option value="bn-BD">বাংলা</option>' +
-        '</select>' +
         '<button type="button" class="gtc-voice-clear" id="gtc-vclear">Clear</button>' +
       '</div>';
 
@@ -854,11 +824,6 @@
       dvTopBar.parentNode.insertBefore(dvNotice, dvTopBar.nextSibling);
     }
 
-    var vDot = document.getElementById('gtc-vdot');
-    var vText = document.getElementById('gtc-vtext');
-    var vLangHud = document.getElementById('gtc-vlang-hud');
-    var vLangBar = document.getElementById('gtc-vlang-bar');
-    var vStop = document.getElementById('gtc-vstop');
     var vTabs = document.getElementById('gtc-vtabs');
     var vClear = document.getElementById('gtc-vclear');
     var dvVpos = document.getElementById('gtc-dv-vpos');
@@ -868,38 +833,18 @@
     var dvVlist = document.getElementById('gtc-dv-vlist');
     var dvVhome = document.getElementById('gtc-dv-vhome');
 
-    vLangHud.value = state.lang;
-    vLangBar.value = state.lang;
-
     function updateHudUI() {
       vBtn.classList.toggle('listening', state.active || state.isListening);
       vBtn.title = state.active
-        ? (state.lang === 'bn-BD' ? 'ভয়েস সার্চ বন্ধ করুন (BN)' : 'Stop Voice Search (EN)')
+        ? 'Stop Voice Search'
         : 'Voice Search (Click to turn ON)';
-      hud.classList.toggle('show', state.active || Boolean(state.voiceNotice));
-      vDot.classList.toggle('live', state.isListening);
 
-      if (state.voiceNotice) {
-        vText.textContent = state.voiceNotice;
-        vText.className = 'gtc-voice-text notice';
-        statusMsg.textContent = state.voiceNotice;
-        dvNotice.textContent = state.voiceNotice;
+      var msg = state.voiceNotice || state.errorMsg || '';
+      if (msg) {
+        statusMsg.textContent = msg;
+        dvNotice.textContent = msg;
         dvNotice.style.display = 'block';
-      } else if (state.errorMsg) {
-        vText.textContent = state.errorMsg;
-        vText.className = 'gtc-voice-text err';
-        statusMsg.textContent = '';
-        dvNotice.style.display = 'none';
-      } else if (state.interimText) {
-        vText.textContent = state.interimText;
-        vText.className = 'gtc-voice-text interim';
-        statusMsg.textContent = '';
-        dvNotice.style.display = 'none';
       } else {
-        vText.textContent = state.isListening
-          ? (state.lang === 'bn-BD' ? 'বলুন… (শুনছি)' : 'Listening… speak movie, show or command')
-          : (state.active ? 'Starting mic…' : '');
-        vText.className = 'gtc-voice-text';
         statusMsg.textContent = '';
         dvNotice.style.display = 'none';
       }
@@ -919,9 +864,6 @@
     function setLanguage(newLang) {
       if (newLang !== 'en-US' && newLang !== 'bn-BD') return;
       state.lang = newLang;
-      vLangHud.value = newLang;
-      vLangBar.value = newLang;
-      try { localStorage.setItem('gtc_voice_lang', newLang); } catch (e) {}
       if (shouldKeepListening && activeLang !== newLang) {
         if (recognition) {
           try { recognition.stop(); } catch (e) {}
@@ -932,9 +874,6 @@
       updateHudUI();
     }
 
-    vLangHud.addEventListener('change', function () { setLanguage(vLangHud.value); });
-    vLangBar.addEventListener('change', function () { setLanguage(vLangBar.value); });
-    vStop.addEventListener('click', function () { stopVoiceByUser(); });
     vClear.addEventListener('click', function () { clearVoiceResults(); });
 
     // ── TMDB FETCH HELPER (uses existing client-side TMDB config) ────────────
