@@ -10,7 +10,7 @@
   var VOICE_DEDUPE_WINDOW_MS = 2500;
   var RETRY_DELAYS_MS = [150, 300, 600, 1000, 1500];
   var TMDB_TIMEOUT_MS = 10000;
-  var MAX_PAGES = 3;
+  var MAX_PAGES = 5;
   var POSTER_PATH_RE = /^\/[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i;
 
   // ── BENGALI DIGIT HELPERS ──────────────────────────────────────────────────
@@ -571,6 +571,8 @@
       }
     }
 
+    var hasNonLatin = /[^\x00-\x7F]/.test(qNorm);
+
     var candidates = [];
     var seenIds = new Set();
     for (var i = 0; i < results.length; i++) {
@@ -599,7 +601,10 @@
         i < firstExactTitleIndex
       ) {
         score = 1;
-      } else if (i === 0 && (p.popularity || 0) >= 1) {
+      } else if (hasNonLatin && i < 3) {
+        // Non-Latin queries (e.g. Bengali "শাকিব খান") matched natively via TMDB aliases
+        score = 2;
+      } else if (i === 0 && (p.popularity || 0) >= 0.5) {
         score = 1;
       }
 
@@ -626,6 +631,55 @@
     var topScore = candidates[0].score;
     if (topScore === 1) return [candidates[0]];
     return candidates.filter(function (c) { return c.score === topScore; }).slice(0, limit);
+  }
+
+  // Strip natural-language trailing/leading request words when retrying searches
+  // e.g. "shakib khaner all movie list" -> "shakib khan", "শাকিব খানের সব মুভি" -> "শাকিব খান"
+  var SEARCH_NOISE_WORDS = new Set([
+    'all', 'full', 'list', 'collection', 'movie', 'movies', 'film', 'films', 'cinema',
+    'video', 'videos', 'show', 'shows', 'tv', 'series', 'anime', 'natok', 'drama',
+    'chobi', 'chhobi', 'sobi', 'sovi', 'boi', 'muvi', 'sob', 'shob', 'sokol', 'shokol',
+    'er', 'r', 'ar', 'best', 'top', 'new', 'latest', 'popular', 'old', 'hit', 'superhit',
+    'search', 'find', 'play', 'watch', 'open', 'dekhao', 'dekhan', 'dao', 'daw', 'din',
+    'chai', 'khujo', 'koro', 'korun', 'please', 'me', 'the', 'of',
+    'সব', 'সকল', 'সবগুলো', 'মুভি', 'মুভিগুলো', 'সিনেমা', 'ছবি', 'ছবিগুলো', 'বই',
+    'সিরিজ', 'নাটক', 'অ্যানিমে', 'এনিমে', 'লিস্ট', 'তালিকা', 'এর', 'নতুন', 'পুরনো',
+    'সেরা', 'ভালো', 'দেখাও', 'দেখান', 'দাও', 'দিন', 'চাই', 'খুঁজো', 'সার্চ', 'করো', 'করুন', 'প্লে'
+  ]);
+
+  function extractCoreSearchQuery(raw) {
+    var tokens = normalizeSpokenQuery(raw).split(/\s+/).filter(Boolean);
+    var cleaned = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var low = tokens[i].toLowerCase().replace(/[.,!?;:।…'’]+$/g, '');
+      if (!SEARCH_NOISE_WORDS.has(low)) {
+        cleaned.push(tokens[i]);
+      }
+    }
+    if (!cleaned.length) return [];
+    // Handle Banglish/Bengali possessive suffix on the last word (e.g. "khaner" -> "khan", "খানের" -> "খান")
+    var lastIdx = cleaned.length - 1;
+    var last = cleaned[lastIdx];
+    var lowLast = last.toLowerCase();
+    var variants = [cleaned.join(' ')];
+    if (cleaned.length >= 2 && /এর$/.test(last) && last.length > 3) {
+      var bnStem = cleaned.slice();
+      bnStem[lastIdx] = last.replace(/এর$/, '');
+      variants.push(bnStem.join(' '));
+    } else if (cleaned.length >= 2 && /ের$/.test(last) && last.length > 3) {
+      var bnStem2 = cleaned.slice();
+      bnStem2[lastIdx] = last.replace(/ের$/, '');
+      variants.push(bnStem2.join(' '));
+    } else if (cleaned.length >= 2 && /er$/.test(lowLast) && lowLast.length > 4) {
+      var enStem = cleaned.slice();
+      enStem[lastIdx] = last.slice(0, -2);
+      variants.push(enStem.join(' '));
+    } else if (cleaned.length >= 2 && /'s$/.test(lowLast) && lowLast.length > 3) {
+      var enStem2 = cleaned.slice();
+      enStem2[lastIdx] = last.slice(0, -2);
+      variants.push(enStem2.join(' '));
+    }
+    return variants;
   }
 
   // ── 5. VOICE SEARCH CONTROLLER & UI ────────────────────────────────────────
@@ -1015,6 +1069,7 @@
       grid.innerHTML = '';
 
       if (typeof discoverItems !== 'undefined') discoverItems = state.visibleResults;
+      if (typeof discoverParams !== 'undefined') discoverParams = null;
       if (typeof displayCount !== 'undefined') displayCount = state.visibleResults.length;
 
       if (!state.visibleResults.length) {
@@ -1266,27 +1321,54 @@
           state.filterSummary = intent.filterSummary;
           state.matchedPeople = [];
         } else {
-          // NORMAL MULTI-SEARCH + PERSON CREDITS
-          var first = await fetchTmdbWithSignal('/search/multi', { query: q, page: 1, include_adult: 'false' }, signal);
-          if (mySeq !== voiceSeq) return;
-          var allRaw = Array.isArray(first.results) ? first.results.slice() : [];
-          var totalPages = Math.min(MAX_PAGES, Number(first.total_pages) || 1);
-
-          if (totalPages > 1) {
-            var moreTasks = [];
-            for (var p = 2; p <= totalPages; p++) {
-              moreTasks.push(fetchTmdbWithSignal('/search/multi', { query: q, page: p, include_adult: 'false' }, signal));
-            }
-            var moreSettled = await Promise.allSettled(moreTasks);
-            if (mySeq !== voiceSeq) return;
-            moreSettled.forEach(function (res) {
-              if (res.status === 'fulfilled' && res.value && Array.isArray(res.value.results)) {
-                allRaw = allRaw.concat(res.value.results);
+          // NORMAL MULTI-SEARCH + SMART NOISE-WORD FALLBACK + PERSON COMBINED CREDITS
+          var runMultiQuery = async function (queryStr) {
+            var first = await fetchTmdbWithSignal('/search/multi', { query: queryStr, page: 1, include_adult: 'false' }, signal);
+            if (mySeq !== voiceSeq) return { raw: [], stopped: true };
+            var rows = Array.isArray(first.results) ? first.results.slice() : [];
+            var totalPages = Math.min(MAX_PAGES, Number(first.total_pages) || 1);
+            if (totalPages > 1) {
+              var moreTasks = [];
+              for (var p = 2; p <= totalPages; p++) {
+                moreTasks.push(fetchTmdbWithSignal('/search/multi', { query: queryStr, page: p, include_adult: 'false' }, signal));
               }
-            });
+              var moreSettled = await Promise.allSettled(moreTasks);
+              if (mySeq !== voiceSeq) return { raw: [], stopped: true };
+              moreSettled.forEach(function (res) {
+                if (res.status === 'fulfilled' && res.value && Array.isArray(res.value.results)) {
+                  rows = rows.concat(res.value.results);
+                }
+              });
+            }
+            return { raw: rows, stopped: false };
+          };
+
+          var activeQ = q;
+          var multiRes = await runMultiQuery(activeQ);
+          if (multiRes.stopped) return;
+          var allRaw = multiRes.raw;
+          var people = selectMatchingPeople(allRaw, activeQ, 2);
+
+          // If user said something like "shakib khaner all movie list" / "শাকিব খানের সব মুভি"
+          // and TMDB returned nothing, retry automatically with stripped core name/title.
+          if (!allRaw.length) {
+            var variants = extractCoreSearchQuery(q);
+            var tried = new Set([q.toLowerCase()]);
+            for (var vi = variants.length - 1; vi >= 0; vi--) {
+              var candidate = variants[vi];
+              if (!candidate || tried.has(candidate.toLowerCase())) continue;
+              tried.add(candidate.toLowerCase());
+              var retryRes = await runMultiQuery(candidate);
+              if (retryRes.stopped) return;
+              if (retryRes.raw.length) {
+                activeQ = candidate;
+                allRaw = retryRes.raw;
+                people = selectMatchingPeople(allRaw, candidate, 2);
+                break;
+              }
+            }
           }
 
-          var people = selectMatchingPeople(allRaw, q, 2);
           state.matchedPeople = people;
           var merged = allRaw.slice();
 

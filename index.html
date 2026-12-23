@@ -6054,6 +6054,7 @@ obs.observe($('load-trigger'));
 // ── SEARCH ───────────────────────────────────────────────────────────────────
 async function doSearch(){
   const q=$('search-input').value.trim();if(!q)return;
+  if(window.GTC_VOICE&&typeof window.GTC_VOICE.search==='function'){window.GTC_VOICE.search(q);return;}
   $('section-title').textContent='Results: "'+q+'"';showLoading(true);
   $('people-section').style.display='none';$('people-grid').innerHTML='';
   try{
